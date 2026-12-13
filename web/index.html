@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<!--
+   STUDENT RECORD MANAGEMENT SYSTEM - Web Version
+   C Programming Micro Project - Div D2A
+   Nihal Singh (56), Akshita Singh (54), Arav Rawlani (50)
+
+   Same logic as our C program, but with a web page:
+   HTML = structure, CSS = design, JavaScript = logic.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Record Management System</title>
+<style>
+  /* ---------- colours and basic page style ---------- */
+  :root {
+    --navy: #22337A;
+    --navy-dark: #18245A;
+    --blue-soft: #EEF1FA;
+    --text: #1E2233;
+    --muted: #6B7185;
+    --line: #E3E6EF;
+    --green: #1F8A5B;  --green-bg: #E5F5EC;
+    --teal: #1C7C8C;   --teal-bg: #E3F3F5;
+    --amber: #A8660B;  --amber-bg: #FDF1DE;
+    --gray: #5B6275;   --gray-bg: #EEF0F4;
+    --red: #C2362B;    --red-bg: #FCE8E6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #F5F6FA; color: var(--text); font-size: 15px;
+  }
+
+  /* ---------- top header ---------- */
+  header {
+    background: var(--navy); color: #fff; padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { font-size: 22px; font-weight: 600; }
+  header p { font-size: 13px; opacity: .8; margin-top: 2px; }
+  .team { font-size: 13px; text-align: right; opacity: .9; line-height: 1.5; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 40px; }
+
+  /* ---------- summary cards (class report) ---------- */
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px; }
+  .stats > * { min-width: 0; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .stat .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--navy); }
+  .stat .small { font-size: 13px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat.pass .value { color: var(--green); }
+  .stat.fail .value { color: var(--red); }
+  .stat.warn .value { color: var(--amber); }
+
+  /* ---------- layout: form on the left, table on the right ---------- */
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+  .grid > * { min-width: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h2 { font-size: 17px; margin-bottom: 4px; }
+  .card .hint { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  /* ---------- form ---------- */
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+  input {
+    width: 100%; padding: 10px 12px; border: 1px solid #CDD2DE; border-radius: 8px;
+    font-size: 15px; font-family: inherit; outline: none;
+  }
+  input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(34,51,122,.12); }
+  input.bad { border-color: var(--red); background: #FFF8F7; }
+  .marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .marks input { padding: 10px 8px; }
+  .error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .buttons { display: flex; gap: 10px; margin-top: 14px; }
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border-radius: 8px; padding: 10px 16px; border: 1px solid transparent;
+  }
+  .primary { background: var(--navy); color: #fff; flex: 1; }
+  .primary:hover { background: var(--navy-dark); }
+  .ghost { background: #fff; color: var(--navy); border-color: #CDD2DE; }
+  .ghost:hover { background: var(--blue-soft); }
+  .rules { margin-top: 18px; padding: 12px 14px; background: var(--blue-soft); border-radius: 8px; font-size: 13px; line-height: 1.7; }
+
+  /* ---------- table ---------- */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar input { max-width: 280px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px;
+       padding: 10px 7px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tr:hover td { background: #FAFBFE; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  td.low { color: var(--red); font-weight: 700; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .Distinction { background: var(--green-bg); color: var(--green); }
+  .First       { background: var(--teal-bg); color: var(--teal); }
+  .Second      { background: var(--amber-bg); color: var(--amber); }
+  .Pass        { background: var(--gray-bg); color: var(--gray); }
+  .FAIL        { background: var(--red-bg); color: var(--red); }
+  .actions button { padding: 5px 10px; font-size: 12px; }
+  .del { background: #fff; color: var(--red); border-color: #F0C9C5; margin-left: 4px; }
+  .del:hover { background: var(--red-bg); }
+  .tag { font-size: 11px; font-weight: 600; color: var(--red); margin-left: 6px; }
+  .OK  { background: var(--green-bg); color: var(--green); }
+  .Defaulter { background: var(--red-bg); color: var(--red); }
+  /* ---------- attendance section ---------- */
+  .att-card { margin-top: 20px; }
+  .att-top { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .att-top label { margin-top: 0; }
+  .att-top input { width: 140px; }
+  .att-in { width: 90px; padding: 6px 8px; text-align: right; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+
+  /* ---------- small popup message ---------- */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: all .25s; pointer-events: none; max-width: 90%;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding-bottom: 24px; }
+
+  /* ---------- mobile screens ---------- */
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .att-top input { width: 100%; }
+    .stat .small { white-space: normal; }
+    .grid { grid-template-columns: 1fr; }
+    .team { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Student Record Management System</h1>
+    <p>C Programming Micro Project · VESIT · Department of Computer Engineering</p>
+  </div>
+  <div class="team">Nihal Singh (56) · Akshita Singh (54) · Arav Rawlani (50)<br>Division D2A · 2026–27</div>
+</header>
+
+<main>
+  <!-- CLASS REPORT: updates automatically -->
+  <section class="stats">
+    <div class="stat"><div class="label">Total Students</div><div class="value" id="sTotal">0</div><div class="small">of 50 maximum</div></div>
+    <div class="stat"><div class="label">Class Average</div><div class="value" id="sAvg">–</div><div class="small">average percentage</div></div>
+    <div class="stat pass"><div class="label">Passed</div><div class="value" id="sPass">0</div><div class="small">40+ in every subject</div></div>
+    <div class="stat fail"><div class="label">Failed</div><div class="value" id="sFail">0</div><div class="small">below 40 in a subject</div></div>
+    <div class="stat warn"><div class="label">Defaulters</div><div class="value" id="sLow">0</div><div class="small">attendance below 75%</div></div>
+    <div class="stat"><div class="label">Topper</div><div class="value" id="sTopPerc">–</div><div class="small" id="sTopName">no students yet</div></div>
+  </section>
+
+  <div class="grid">
+    <!-- ADD / UPDATE FORM -->
+    <section class="card">
+      <h2 id="formTitle">Add Student</h2>
+      <p class="hint" id="formHint">Enter details; the result is calculated automatically.</p>
+
+      <label for="roll">Roll No.</label>
+      <input id="roll" type="number" placeholder="e.g. 56">
+
+      <label for="name">Name</label>
+      <input id="name" type="text" maxlength="29" placeholder="e.g. Nihal Singh">
+
+      <label>Marks (out of 100)</label>
+      <div class="marks">
+        <input id="maths" type="number" placeholder="Maths">
+        <input id="physics" type="number" placeholder="Physics">
+        <input id="cprog" type="number" placeholder="C Prog">
+      </div>
+
+      <label for="att" id="attLabel">Lectures attended</label>
+      <input id="att" type="number" placeholder="Take attendance first">
+
+      <div class="error" id="error"></div>
+      <div class="buttons">
+        <button class="primary" id="saveBtn" onclick="saveStudent()">Add Student</button>
+        <button class="ghost" id="cancelBtn" onclick="resetForm()" style="display:none">Cancel</button>
+      </div>
+
+      <div class="rules">
+        <b>Result rules</b><br>
+        Any subject below 40 → <b>FAIL</b><br>
+        75% and above → Distinction<br>
+        60% and above → First Class<br>
+        50% and above → Second Class<br>
+        Below 50% → Pass Class<br>
+        Attendance below 75% → <b>Defaulter</b>
+      </div>
+    </section>
+
+    <!-- TABLE OF ALL STUDENTS -->
+    <section class="card">
+      <div class="toolbar">
+        <div><h2>All Students</h2><p class="hint" style="margin:0">Click Edit to update marks</p></div>
+        <input id="search" type="text" placeholder="Search by roll no. or name" oninput="showTable()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Roll</th><th>Name</th><th class="num">Maths</th><th class="num">Phy</th><th class="num">C Prog</th>
+                <th class="num">Total</th><th class="num">%</th><th>Result</th><th class="num">Attend.</th><th></th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="buttons" style="justify-content:flex-end">
+        <button class="ghost" onclick="loadSample()">Load sample data</button>
+        <button class="ghost" onclick="clearAll()">Clear all</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ATTENDANCE SECTION (same as case 6 in C) -->
+  <section class="card att-card">
+    <h2>Attendance</h2>
+    <p class="hint">Enter the lectures held for the class and how many each student attended. Below 75% = Defaulter.</p>
+    <div class="att-top">
+      <div><label for="held">Lectures held</label><input id="held" type="number" placeholder="e.g. 40" oninput="liveAttendance()"></div>
+      <button class="primary" style="flex:0; white-space:nowrap; padding:11px 18px" onclick="saveAttendance()">Save Attendance</button>
+      <div class="error" id="attError" style="margin:0 0 10px"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Roll</th><th>Name</th><th class="num">Attended</th><th class="num">Attendance %</th><th>Status</th></tr></thead>
+        <tbody id="attBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>Data is saved in this browser (localStorage), so it stays after refreshing the page.</footer>
+<div id="toast"></div>
+
+<script>
+// ================================================================
+//  DATA: same idea as our C program - one array per detail.
+//  The same position (index) in every array = the same student.
+// ================================================================
+const MAX = 50;
+let roll = [], name = [], maths = [], physics = [], cprog = [], att = [];
+let held = 0;                // lectures held for the class
+let editIndex = -1;          // -1 means "adding", otherwise the position being updated
+
+// total and percentage of student i
+function totalOf(i)   { return maths[i] + physics[i] + cprog[i]; }
+function percentOf(i) { return totalOf(i) / 3; }
+
+// result of student i (same rules as printResult() in C)
+function getResult(i) {
+  if (maths[i] < 40 || physics[i] < 40 || cprog[i] < 40) return "FAIL";
+  let p = percentOf(i);
+  if (p >= 75) return "Distinction";
+  if (p >= 60) return "First Class";
+  if (p >= 50) return "Second Class";
+  return "Pass Class";
+}
+
+// attendance % of student i (100% if no lectures held yet)
+function attPercent(i) { return held === 0 ? 100 : att[i] * 100 / held; }
+
+// find the position of a roll number, or -1 if not found (linear search)
+function findRoll(r) {
+  for (let i = 0; i < roll.length; i++) {
+    if (roll[i] === r) return i;
+  }
+  return -1;
+}
+
+// ================================================================
+//  INPUT CHECKING (like readNum() in C)
+// ================================================================
+function readMarksBox(id, subject) {
+  let box = document.getElementById(id);
+  let m = Number(box.value);
+  if (box.value === "" || !Number.isInteger(m) || m < 0 || m > 100) {
+    box.classList.add("bad");
+    throw subject + " marks must be a whole number from 0 to 100.";
+  }
+  return m;
+}
+
+// ================================================================
+//  ADD or UPDATE a student (button click)
+// ================================================================
+function saveStudent() {
+  document.querySelectorAll("input").forEach(b => b.classList.remove("bad"));
+  showError("");
+  try {
+    let rollBox = document.getElementById("roll");
+    let r = Number(rollBox.value);
+    if (rollBox.value === "" || !Number.isInteger(r) || r <= 0) {
+      rollBox.classList.add("bad");
+      throw "Roll No. must be a positive whole number.";
+    }
+    let nameBox = document.getElementById("name");
+    let n = nameBox.value.trim();
+    if (n === "") { nameBox.classList.add("bad"); throw "Name cannot be empty."; }
+
+    let m = readMarksBox("maths", "Maths");
+    let p = readMarksBox("physics", "Physics");
+    let c = readMarksBox("cprog", "C Prog");
+    let a = 0;
+    if (held > 0) {
+      let attBox = document.getElementById("att");
+      a = Number(attBox.value);
+      if (attBox.value === "" || !Number.isInteger(a) || a < 0 || a > held) {
+        attBox.classList.add("bad");
+        throw "Lectures attended must be from 0 to " + held + ".";
+      }
+    }
+
+    if (editIndex === -1) {
+      // ----- ADD -----
+      if (roll.length >= MAX) throw "Sorry, no space for more students (maximum 50).";
+      if (findRoll(r) !== -1) { rollBox.classList.add("bad"); throw "Roll No. " + r + " already exists!"; }
+      roll.push(r); name.push(n); maths.push(m); physics.push(p); cprog.push(c); att.push(a);
+      let i = roll.length - 1;
+      toast("Student added: " + percentOf(i).toFixed(2) + "%, " + getResult(i));
+    } else {
+      // ----- UPDATE -----
+      let i = editIndex;
+      name[i] = n; maths[i] = m; physics[i] = p; cprog[i] = c; att[i] = a;
+      toast("Marks updated: " + percentOf(i).toFixed(2) + "%, " + getResult(i));
+    }
+    saveData();
+    resetForm();
+    showAll();
+  } catch (message) {
+    showError(message);
+  }
+}
+
+// put a student's details in the form so the marks can be changed
+function editStudent(i) {
+  editIndex = i;
+  document.getElementById("roll").value = roll[i];
+  document.getElementById("roll").disabled = true;
+  document.getElementById("name").value = name[i];
+  document.getElementById("maths").value = maths[i];
+  document.getElementById("physics").value = physics[i];
+  document.getElementById("cprog").value = cprog[i];
+  document.getElementById("att").value = held > 0 ? att[i] : "";
+  document.getElementById("formTitle").textContent = "Update Student";
+  document.getElementById("formHint").textContent = "Change the marks and click Save.";
+  document.getElementById("saveBtn").textContent = "Save Changes";
+  document.getElementById("cancelBtn").style.display = "inline-block";
+  document.getElementById("maths").focus();
+}
+
+// delete student i (after confirmation)
+function deleteStudent(i) {
+  if (!confirm("Delete " + name[i] + " (Roll " + roll[i] + ")?")) return;
+  let n = name[i];
+  roll.splice(i, 1); name.splice(i, 1); maths.splice(i, 1); physics.splice(i, 1); cprog.splice(i, 1); att.splice(i, 1);
+  saveData(); resetForm(); showAll();
+  toast(n + " deleted.");
+}
+
+function resetForm() {
+  editIndex = -1;
+  ["roll", "name", "maths", "physics", "cprog", "att"].forEach(id => {
+    let b = document.getElementById(id); b.value = ""; b.classList.remove("bad"); b.disabled = false;
+  });
+  document.getElementById("formTitle").textContent = "Add Student";
+  document.getElementById("formHint").textContent = "Enter details; the result is calculated automatically.";
+  document.getElementById("saveBtn").textContent = "Add Student";
+  document.getElementById("cancelBtn").style.display = "none";
+  // attendance box: only usable after lectures are held
+  let attBox = document.getElementById("att");
+  attBox.disabled = (held === 0);
+  attBox.placeholder = held === 0 ? "Take attendance first" : "out of " + held + " lectures";
+  showError("");
+}
+
+// ================================================================
+//  DISPLAY: table + class report
+// ================================================================
+function showTable() {
+  let text = document.getElementById("search").value.trim().toLowerCase();
+  let rows = "";
+  for (let i = 0; i < roll.length; i++) {
+    // search: show only matching roll number or name
+    if (text !== "" && String(roll[i]) !== text && !name[i].toLowerCase().includes(text)) continue;
+    let res = getResult(i);
+    rows += "<tr>" +
+      "<td><b>" + roll[i] + "</b></td>" +
+      "<td>" + escapeHtml(name[i]) + "</td>" +
+      markCell(maths[i]) + markCell(physics[i]) + markCell(cprog[i]) +
+      "<td class='num'>" + totalOf(i) + "</td>" +
+      "<td class='num'><b>" + percentOf(i).toFixed(2) + "</b></td>" +
+      "<td><span class='badge " + res.split(" ")[0] + "'>" + res + "</span></td>" +
+      "<td class='num" + (attPercent(i) < 75 ? " low" : "") + "'>" + attPercent(i).toFixed(1) + "%</td>" +
+      "<td class='actions'><button class='ghost' onclick='editStudent(" + i + ")'>Edit</button>" +
+      "<button class='del' onclick='deleteStudent(" + i + ")'>Delete</button></td>" +
+      "</tr>";
+  }
+  if (rows === "") {
+    rows = "<tr><td colspan='10' class='empty'>" +
+      (roll.length === 0 ? "No students added yet. Add one using the form, or click Load sample data." : "Student not found.") +
+      "</td></tr>";
+  }
+  document.getElementById("tableBody").innerHTML = rows;
+}
+
+// marks below 40 are shown in red
+function markCell(m) { return "<td class='num" + (m < 40 ? " low" : "") + "'>" + m + "</td>"; }
+
+// ================================================================
+//  ATTENDANCE (same as case 6 in C)
+// ================================================================
+function showAttendance() {
+  document.getElementById("held").value = held > 0 ? held : "";
+  let rows = "";
+  for (let i = 0; i < roll.length; i++) {
+    rows += "<tr><td><b>" + roll[i] + "</b></td><td>" + escapeHtml(name[i]) + "</td>" +
+      "<td class='num'><input class='att-in' id='a" + i + "' type='number' value='" + (held > 0 ? att[i] : "") + "' oninput='liveAttendance()'></td>" +
+      "<td class='num' id='ap" + i + "'></td><td id='as" + i + "'></td></tr>";
+  }
+  if (rows === "") rows = "<tr><td colspan='5' class='empty'>Add students first.</td></tr>";
+  document.getElementById("attBody").innerHTML = rows;
+  liveAttendance();
+}
+
+// update the % and status while typing (nothing is saved yet)
+function liveAttendance() {
+  let h = Number(document.getElementById("held").value);
+  for (let i = 0; i < roll.length; i++) {
+    let a = Number(document.getElementById("a" + i).value);
+    let ok = h > 0 && document.getElementById("a" + i).value !== "" && a >= 0 && a <= h;
+    let pc = ok ? a * 100 / h : -1;
+    document.getElementById("ap" + i).textContent = ok ? pc.toFixed(1) + "%" : "–";
+    document.getElementById("as" + i).innerHTML = !ok ? "" :
+      (pc < 75 ? "<span class='badge Defaulter'>Defaulter</span>" : "<span class='badge OK'>OK</span>");
+  }
+}
+
+function saveAttendance() {
+  let box = document.getElementById("attError");
+  box.textContent = "";
+  document.querySelectorAll(".att-card input").forEach(b => b.classList.remove("bad"));
+  try {
+    if (roll.length === 0) throw "Add students first.";
+    let hb = document.getElementById("held");
+    let h = Number(hb.value);
+    if (hb.value === "" || !Number.isInteger(h) || h < 1 || h > 500) { hb.classList.add("bad"); throw "Lectures held must be from 1 to 500."; }
+    let list = [];
+    for (let i = 0; i < roll.length; i++) {
+      let b = document.getElementById("a" + i);
+      let a = Number(b.value);
+      if (b.value === "" || !Number.isInteger(a) || a < 0 || a > h) {
+        b.classList.add("bad");
+        throw name[i] + ": lectures attended must be from 0 to " + h + ".";
+      }
+      list.push(a);
+    }
+    held = h; att = list;
+    saveData(); resetForm(); showAll();
+    toast("Attendance saved.");
+  } catch (message) {
+    box.textContent = message;
+  }
+}
+
+// class report (same as case 7 in C)
+function showReport() {
+  let count = roll.length;
+  document.getElementById("sTotal").textContent = count;
+  if (count === 0) {
+    ["sAvg", "sTopPerc"].forEach(id => document.getElementById(id).textContent = "–");
+    document.getElementById("sPass").textContent = 0;
+    document.getElementById("sFail").textContent = 0;
+    document.getElementById("sLow").textContent = 0;
+    document.getElementById("sTopName").textContent = "no students yet";
+    return;
+  }
+  let sum = 0, top = 0, passed = 0, low = 0;
+  for (let i = 0; i < count; i++) {
+    sum = sum + percentOf(i);
+    if (percentOf(i) > percentOf(top)) top = i;
+    if (getResult(i) !== "FAIL") passed++;
+    if (attPercent(i) < 75) low++;
+  }
+  document.getElementById("sLow").textContent = low;
+  document.getElementById("sAvg").textContent = (sum / count).toFixed(2) + "%";
+  document.getElementById("sPass").textContent = passed;
+  document.getElementById("sFail").textContent = count - passed;
+  document.getElementById("sTopPerc").textContent = percentOf(top).toFixed(2) + "%";
+  document.getElementById("sTopName").textContent = name[top] + " (Roll " + roll[top] + ")";
+}
+
+function showAll() { showTable(); showReport(); showAttendance(); }
+
+// ================================================================
+//  SAVE / LOAD in the browser, so data stays after refresh
+// ================================================================
+function saveData() {
+  localStorage.setItem("srms", JSON.stringify({ roll, name, maths, physics, cprog, att, held }));
+}
+function loadData() {
+  let d = JSON.parse(localStorage.getItem("srms") || "null");
+  if (d) { roll = d.roll; name = d.name; maths = d.maths; physics = d.physics; cprog = d.cprog;
+           att = d.att || roll.map(() => 0); held = d.held || 0; }
+}
+
+function loadSample() {
+  roll = [56, 54, 50, 12];
+  name = ["Nihal Singh", "Akshita Singh", "Arav Rawlani", "Rohan Mehta"];
+  maths = [88, 92, 70, 35]; physics = [91, 89, 62, 55]; cprog = [95, 97, 66, 60];
+  held = 40; att = [38, 36, 25, 28];
+  saveData(); resetForm(); showAll(); toast("Sample data loaded.");
+}
+function clearAll() {
+  if (roll.length === 0 || !confirm("Delete ALL students?")) return;
+  roll = []; name = []; maths = []; physics = []; cprog = []; att = []; held = 0;
+  saveData(); resetForm(); showAll(); toast("All records cleared.");
+}
+
+// ================================================================
+//  SMALL HELPERS
+// ================================================================
+function showError(msg) { document.getElementById("error").textContent = msg; }
+function toast(msg) {
+  let t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, ch => "&#" + ch.charCodeAt(0) + ";"); }
+
+// press Enter in any box = click the button
+document.querySelectorAll(".grid input").forEach(b => b.addEventListener("keydown", e => {
+  if (e.key === "Enter" && b.id !== "search") saveStudent();
+}));
+
+// start: load saved data and show it
+loadData();
+resetForm();
+showAll();
+</script>
+</body>
+</html>

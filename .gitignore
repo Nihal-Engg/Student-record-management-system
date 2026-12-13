@@ -1,0 +1,5 @@
+# compiled program and data file created when it runs
+student_management
+student_management.exe
+*.o
+students.txt
